@@ -62,7 +62,7 @@ export class PauseScene extends Phaser.Scene {
       .text(
         GAME.WIDTH / 2,
         440,
-        'ESC/P resume   R restart   Q quit   M mute   [ ] music   - = sfx',
+        'ESC/P resume   R restart   Q quit   M mute   [ ] ambience   - = sfx',
         { fontFamily: GAME.MONO, fontSize: '12px', color: '#c9d6e8' },
       )
       .setOrigin(0.5)

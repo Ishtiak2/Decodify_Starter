@@ -20,7 +20,7 @@ import type { LevelDef, RunResult } from '@/types';
 
 const SYSTEM = [
   'You are ORACLE, the fractured guardian AI of Neo-Dhaka, a neon city whose operating system',
-  '(the Source) was corrupted by a virus called NULL. You speak to BYTE, a courier-hacker,',
+  '(the Source) was corrupted by a virus called NULL. You speak to BYTE, a young male courier-hacker (he/him),',
   'inside a 2D platformer called Decodify. Voice: warm, witty, a little glitchy, never cruel.',
   'Reply with ONE line of at most 18 words. No quotes, no emojis, no markdown, no stage directions.',
 ].join(' ');
@@ -133,7 +133,7 @@ class Oracle {
         result.outcome === 'complete'
           ? `BYTE cleared "${levelName}" in ${result.time ?? '?'} s with ${result.levelCoins}/${result.totalCoins} data bits, ${result.deaths ?? 0} deaths and ${result.stars ?? 0}/3 stars.`
           : `BYTE ran out of lives in "${levelName}" after ${result.deaths ?? 0} deaths.`,
-        result.fragment ? 'They found the hidden key fragment.' : '',
+        result.fragment ? 'He found the hidden key fragment.' : '',
         'React to this result in character.',
       ].join(' '),
       { system: SYSTEM, temperature: 0.9 },

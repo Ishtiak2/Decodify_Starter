@@ -92,7 +92,11 @@ export interface Theme {
   lights?: number[];
   /** Density of falling code rain, 0 to 1. */
   rain?: number;
+  /** Painted nature backdrop used behind the level. */
+  scenery?: SceneryName;
 }
+
+export type SceneryName = 'dawn' | 'sunset' | 'forest' | 'storm' | 'night';
 
 /** Payloads for the global event bus. Add your own events here. */
 export interface GameEvents {

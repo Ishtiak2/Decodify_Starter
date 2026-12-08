@@ -16,6 +16,7 @@ const streets: Theme = {
   accent: 0x2ef2ff,
   lights: [0x2ef2ff, 0xff2fd6, 0xffe14d],
   rain: 0.25,
+  scenery: 'dawn',
 };
 
 const rooftops: Theme = {
@@ -27,6 +28,7 @@ const rooftops: Theme = {
   accent: 0xff2fd6,
   lights: [0xff2fd6, 0xffe14d, 0xff8a3d],
   rain: 0.2,
+  scenery: 'sunset',
 };
 
 const mines: Theme = {
@@ -38,6 +40,7 @@ const mines: Theme = {
   accent: 0x5dff9b,
   lights: [0x5dff9b, 0x2ef2ff],
   rain: 0.7,
+  scenery: 'forest',
 };
 
 const core: Theme = {
@@ -49,6 +52,7 @@ const core: Theme = {
   accent: 0xff3b5c,
   lights: [0xff3b5c, 0x3d7bff],
   rain: 0.45,
+  scenery: 'storm',
 };
 
 const voidTheme: Theme = {
@@ -60,6 +64,7 @@ const voidTheme: Theme = {
   accent: 0xff2fd6,
   lights: [0xff2fd6, 0xff3b5c],
   rain: 1,
+  scenery: 'night',
 };
 
 export const THEMES: Record<ThemeName, Theme> = {

@@ -82,9 +82,9 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
       .text(this.x, this.y - 24, line, {
         fontFamily: GAME.FONT,
         fontSize: '12px',
-        color: '#0d1117',
-        backgroundColor: '#f4f8ff',
-        padding: { x: 8, y: 6 },
+        color: '#f2f6ff',
+        backgroundColor: 'rgba(16, 22, 36, 0.82)',
+        padding: { x: 10, y: 7 },
         align: 'center',
         wordWrap: { width: 200 },
       })

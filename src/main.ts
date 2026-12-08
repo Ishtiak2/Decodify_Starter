@@ -49,6 +49,18 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const game = new Phaser.Game(config);
 
+/**
+ * Smooth scene changes: every full-screen scene fades in from black when it
+ * starts. Overlays (HUD, pause) appear instantly so they never lag input.
+ */
+const FADE_SCENES = new Set(['Title', 'LevelSelect', 'Game', 'Result', 'Story', 'Lab']);
+game.events.once(Phaser.Core.Events.READY, () => {
+  for (const scene of game.scene.scenes) {
+    if (!FADE_SCENES.has(scene.sys.settings.key)) continue;
+    scene.events.on(Phaser.Scenes.Events.CREATE, () => scene.cameras.main.fadeIn(320, 6, 8, 16));
+  }
+});
+
 declare global {
   interface Window {
     /** Exposed for Playwright and for poking at the game in devtools. */

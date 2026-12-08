@@ -39,7 +39,7 @@ const name = (path: string) => path.split('/').pop()?.replace(/\.[^.]+$/, '') ??
 
 /** Strips: frame size of each replaceable spritesheet. */
 const STRIPS: Record<string, { w: number; h: number }> = {
-  hero: { w: 64, h: 56 }, // Warped City hero, see content/player.ts FILE_HERO_SPEC
+  hero: { w: 32, h: 64 }, // MV Platformer Male sheet, see content/player.ts FILE_HERO_SPEC
   walker: { w: 32, h: 32 },
   crawler: { w: 32, h: 32 },
   drone: { w: 56, h: 52 }, // Warped City drone, 4 frames

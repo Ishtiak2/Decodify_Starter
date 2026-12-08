@@ -38,6 +38,7 @@ export class NullBoss extends Enemy {
     this.stateUntil = scene.time.now + 1600;
     this.setAlpha(0);
     scene.tweens.add({ targets: this, alpha: 1, duration: 900 });
+    audio.play('boss-intro');
     // Let the HUD (launched in the same frame) subscribe first.
     scene.time.delayedCall(200, () => bus.emit('boss:health', { hp: this.hp, max: this.maxHp }));
   }

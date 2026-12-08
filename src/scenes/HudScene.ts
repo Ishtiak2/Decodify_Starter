@@ -279,7 +279,9 @@ export class HudScene extends Phaser.Scene {
     this.oracleTag.setText(source === 'ai' ? '◆ LIVE (GEMINI)' : '');
     this.oracleText.setText('');
     this.tweens.killTweensOf(this.oraclePanel);
-    this.tweens.add({ targets: this.oraclePanel, alpha: 1, duration: 150 });
+    // Slide in from the left if hidden, otherwise just stay put.
+    if (this.oraclePanel.alpha < 0.05) this.oraclePanel.setX(-12);
+    this.tweens.add({ targets: this.oraclePanel, alpha: 1, x: 16, duration: 260, ease: 'Cubic.easeOut' });
 
     let i = 0;
     this.typeTimer = this.time.addEvent({
@@ -292,7 +294,7 @@ export class HudScene extends Phaser.Scene {
     });
 
     this.oracleHideTimer = this.time.delayedCall(4500 + text.length * 35, () => {
-      this.tweens.add({ targets: this.oraclePanel, alpha: 0, duration: 400 });
+      this.tweens.add({ targets: this.oraclePanel, alpha: 0, x: 4, duration: 450, ease: 'Sine.easeIn' });
     });
   }
 

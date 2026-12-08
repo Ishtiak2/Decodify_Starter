@@ -1,4 +1,23 @@
 import Phaser from 'phaser';
+import { Ambience } from '@/core/ambience';
+
+/**
+ * Built-in synth background music. Off: instead of music each world plays
+ * natural ambience (rain, wind, drips, thunder) from src/core/ambience.ts.
+ */
+const SYNTH_MUSIC = false;
+
+/**
+ * Recorded ambience files (src/assets/audio/music/) and which track reuses
+ * which, so one recording can serve several worlds:
+ *   title  = forest at night      world2 = rain in the forest
+ *   world3 = thunderstorm in the forest
+ */
+const MUSIC_FALLBACK: Partial<Record<MusicKey, MusicKey>> = {
+  world1: 'title',
+  lab: 'title',
+  boss: 'world3',
+};
 
 /**
  * Decodify sound: synthesised with WebAudio, so the game ships with zero
@@ -29,7 +48,8 @@ export type SfxKey =
   | 'confirm'
   | 'oracle'
   | 'boss-hit'
-  | 'boss-shot';
+  | 'boss-shot'
+  | 'boss-intro';
 
 export type MusicKey = 'title' | 'world1' | 'world2' | 'world3' | 'boss' | 'lab';
 
@@ -101,6 +121,7 @@ class AudioSystem {
   private nextBeatTime = 0;
   private step = 0;
   private fileMusic?: Phaser.Sound.BaseSound;
+  private ambience?: Ambience;
 
   constructor() {
     try {
@@ -136,6 +157,8 @@ class AudioSystem {
         this.applyVolumes();
       }
       if (this.ctx.state === 'suspended') void this.ctx.resume();
+      // A track was requested before the first click/key: start it now.
+      if (this.currentSong && !this.ambience && !this.fileMusic && !SYNTH_MUSIC) this.startAmbience();
     } catch {
       this.ctx = undefined;
     }
@@ -181,7 +204,7 @@ class AudioSystem {
   private applyVolumes(): void {
     if (this.scene) this.scene.sound.mute = this.settings.muted;
     if (this.fileMusic && 'setVolume' in this.fileMusic) {
-      (this.fileMusic as Phaser.Sound.WebAudioSound).setVolume(this.settings.music * 0.5);
+      (this.fileMusic as Phaser.Sound.WebAudioSound).setVolume(this.settings.music * 0.9);
     }
     if (!this.ctx || !this.master || !this.musicBus || !this.sfxBus) return;
     const now = this.ctx.currentTime;
@@ -254,6 +277,7 @@ class AudioSystem {
   }
 
   /* ------------------------------------------------------------- music */
+  // Background music only plays from files in src/assets/audio/music/.
 
   playMusic(key: MusicKey): void {
     if (this.currentSong === key) return;
@@ -261,11 +285,13 @@ class AudioSystem {
     this.currentSong = key;
 
     const scene = this.scene;
-    if (scene && scene.cache.audio.exists(`music-${key}`)) {
+    // Tracks without their own file borrow a related one (see MUSIC_FALLBACK).
+    const fileKey = [key, MUSIC_FALLBACK[key]].find((k) => k && scene?.cache.audio.exists(`music-${k}`));
+    if (scene && fileKey) {
       try {
-        this.fileMusic = scene.sound.add(`music-${key}`, {
+        this.fileMusic = scene.sound.add(`music-${fileKey}`, {
           loop: true,
-          volume: this.settings.music * 0.5,
+          volume: this.settings.music * 0.9,
         });
         this.fileMusic.play();
         return;
@@ -274,13 +300,26 @@ class AudioSystem {
       }
     }
 
+    // No file for this track: natural ambience instead of music. The synth
+    // tracks below are kept for anyone who wants them (SYNTH_MUSIC = true).
+    if (!SYNTH_MUSIC) {
+      this.startAmbience();
+      return;
+    }
     if (!this.ctx) return;
     this.step = 0;
     this.nextBeatTime = this.ctx.currentTime + 0.1;
     this.songTimer = window.setInterval(() => this.scheduleMusic(), 50);
   }
 
+  private startAmbience(): void {
+    if (!this.ctx || !this.musicBus || !this.currentSong) return;
+    this.ambience = new Ambience(this.ctx, this.musicBus, this.currentSong);
+  }
+
   stopMusic(): void {
+    this.ambience?.stop();
+    this.ambience = undefined;
     if (this.songTimer !== undefined) window.clearInterval(this.songTimer);
     this.songTimer = undefined;
     this.fileMusic?.stop();
@@ -385,6 +424,7 @@ const SFX: Record<SfxKey, (p: number) => Note[]> = {
     { f: 900, t: 0, d: 0.15, slide: 300, wave: 'square', vol: 0.15 },
   ],
   'boss-shot': () => [{ f: 900, t: 0, d: 0.18, slide: 300, wave: 'sawtooth', vol: 0.1 }],
+  'boss-intro': () => [{ f: 80, t: 0, d: 1.2, slide: 40, wave: 'sawtooth', vol: 0.12 }],
 };
 
 export const audio = new AudioSystem();

@@ -138,16 +138,33 @@ function drawPanel(ctx: Ctx, seed: number): void {
 }
 
 function drawDirt(ctx: Ctx): void {
-  drawPanel(ctx, 7);
+  // Earth with pebbles and darker clumps. Tiles repeat, so keep it even.
+  px(ctx, 0, 0, 32, 32, '#6e4a2e');
+  const rand = seededRandom(41);
+  for (let i = 0; i < 26; i++) {
+    const c = rand() < 0.5 ? '#634229' : '#76502f';
+    px(ctx, Math.floor(rand() * 30), Math.floor(rand() * 30), 2 + Math.floor(rand() * 4), 2, c);
+  }
+  for (let i = 0; i < 2; i++) {
+    const x = Math.floor(rand() * 26) + 2;
+    const y = Math.floor(rand() * 26) + 2;
+    px(ctx, x, y, 4, 3, '#8f8a80');
+    px(ctx, x, y, 4, 1, '#b4afa3');
+  }
 }
 
-/** A solid tile with open air above: neon edge strip on top. */
+/** A solid tile with open air above: grass on top of earth. */
 function drawGrassTop(ctx: Ctx): void {
-  drawPanel(ctx, 11);
-  px(ctx, 0, 0, 32, 6, NEON.panelLight);
-  glow(ctx, NEON.cyan, 6, () => px(ctx, 0, 0, 32, 2, NEON.cyan));
-  px(ctx, 0, 2, 32, 1, 'rgba(46, 242, 255, 0.45)');
-  for (let x = 2; x < 32; x += 8) px(ctx, x, 4, 4, 1, 'rgba(255, 47, 214, 0.55)');
+  drawDirt(ctx);
+  px(ctx, 0, 0, 32, 7, '#4f9a3c');
+  px(ctx, 0, 0, 32, 2, '#7cc95a');
+  px(ctx, 0, 7, 32, 2, '#3c7a2e');
+  const rand = seededRandom(5);
+  for (let x = 0; x < 32; x += 2) {
+    const h = 1 + Math.floor(rand() * 3);
+    px(ctx, x, 7, 2, h, '#3c7a2e'); // ragged edge into the soil
+    if (rand() < 0.4) px(ctx, x, 1, 1, 2, '#a6e07c'); // highlights
+  }
 }
 
 /** Hologram bridge: stand on it, jump up through it, hold Down to drop. */
@@ -530,86 +547,89 @@ function drawLife(ctx: Ctx): void {
 }
 
 /**
- * BYTE: hooded courier-hacker with a glowing visor and a magenta scarf.
- * Frames: 0 idle | 1-4 run | 5 jump | 6 fall | 7 hurt.
+ * BYTE: a young courier in a jacket and jeans, short dark hair, side view
+ * facing right. Frames: 0 idle | 1-4 run | 5 jump | 6 fall | 7 hurt.
  */
 function drawHero(ctx: Ctx): void {
-  const coat = '#2a3170';
-  const coatDark = '#1a1f4d';
-  const hood = '#353d8a';
-  const scarf = NEON.magenta;
-  const boot = '#0e1024';
+  const skin = '#c98e66';
+  const skinShade = '#a66f4d';
+  const hair = '#2a1a12';
+  const jacket = '#3c5a3a';
+  const jacketDark = '#2a4029';
+  const shirt = '#d8d2c4';
+  const jeans = '#2f4a78';
+  const jeansDark = '#223659';
+  const shoe = '#1b1b1f';
+  const sole = '#e8e8e8';
+  const bag = '#6b4a2e';
 
   for (let index = 0; index < HERO_FRAME_COUNT; index++) {
     const ox = index * HERO_FRAME_SIZE;
     const isRun = index >= 1 && index <= 4;
     const phase = isRun ? index - 1 : 0;
-    const bob = isRun && phase % 2 === 1 ? 1 : 0;
+    const bob = isRun && phase % 2 === 1 ? -1 : 0;
     const hurt = index === 7;
+    const air = index === 5 || index === 6;
 
-    let footA = 26;
-    let footB = 26;
-    let offA = -6;
-    let offB = 2;
-    if (isRun) {
-      const swing = [0, 3, 0, -3][phase] ?? 0;
-      const lift = [0, 2, 0, 2][phase] ?? 0;
-      offA = -5 + swing;
-      offB = 1 - swing;
-      footA = 26 - (phase % 2 === 1 ? lift : 0);
-      footB = 26 - (phase % 2 === 1 ? 0 : 1);
-    } else if (index === 5) {
-      footA = 23;
-      footB = 24;
-      offA = -5;
-      offB = 1;
-    } else if (index === 6 || hurt) {
-      offA = -8;
-      offB = 4;
-    }
+    // --- legs: back leg first, then front leg ------------------------------
+    const stride = isRun ? ([4, 1, -4, 1][phase] ?? 0) : air ? 3 : 0;
+    const legTop = 20 + bob;
+    const backX = ox + 14 - stride;
+    const frontX = ox + 16 + stride;
+    const backFoot = isRun && phase === 1 ? 27 : index === 5 ? 26 : 29;
+    const frontFoot = isRun && phase === 3 ? 27 : index === 5 ? 25 : 29;
+    px(ctx, backX, legTop, 4, backFoot - legTop, jeansDark);
+    px(ctx, backX - 1, backFoot, 6, 2, shoe);
+    px(ctx, backX - 1, backFoot + 2, 6, 1, sole);
+    px(ctx, frontX, legTop, 4, frontFoot - legTop, jeans);
+    px(ctx, frontX, frontFoot, 6, 2, shoe);
+    px(ctx, frontX, frontFoot + 2, 6, 1, sole);
 
-    // boots
-    px(ctx, ox + 16 + offA, footA, 6, 5, boot);
-    px(ctx, ox + 16 + offB, footB, 6, 5, boot);
-    px(ctx, ox + 16 + offA, footA + 4, 6, 1, NEON.cyan);
-    px(ctx, ox + 16 + offB, footB + 4, 6, 1, NEON.cyan);
+    // --- back arm -------------------------------------------------------------
+    const swing = isRun ? ([-3, 0, 3, 0][phase] ?? 0) : 0;
+    if (!air) px(ctx, ox + 13 - swing, 13 + bob, 3, 7, jacketDark);
 
-    // coat
-    rounded(ctx, ox + 9, 13 + bob, 14, 14, 4);
-    ctx.fillStyle = coat;
+    // --- torso: open jacket over a light shirt, satchel strap --------------
+    rounded(ctx, ox + 11, 11 + bob, 11, 11, 2);
+    ctx.fillStyle = jacket;
     ctx.fill();
-    px(ctx, ox + 9, 23 + bob, 14, 4, coatDark);
-    px(ctx, ox + 15, 15 + bob, 2, 10, coatDark);
+    px(ctx, ox + 18, 12 + bob, 3, 8, shirt);
+    px(ctx, ox + 11, 20 + bob, 11, 2, jacketDark);
+    px(ctx, ox + 12, 12 + bob, 2, 9, bag); // strap
+    px(ctx, ox + 9, 18 + bob, 4, 4, bag); // satchel on the back hip
 
-    // scarf (flows back)
-    const flow = isRun || index === 5 || index === 6 ? 4 : 1;
-    px(ctx, ox + 9, 12 + bob, 14, 3, scarf);
-    px(ctx, ox + 5 - flow, 13 + bob, 5 + flow, 2, scarf);
-    px(ctx, ox + 3 - flow, 15 + bob, 3, 2, scarf);
-
-    // hood + head
-    rounded(ctx, ox + 8, 2 + bob, 16, 12, 6);
-    ctx.fillStyle = hood;
+    // --- head ---------------------------------------------------------------
+    px(ctx, ox + 16, 9 + bob, 3, 3, skinShade); // neck
+    rounded(ctx, ox + 13, 2 + bob, 9, 9, 3);
+    ctx.fillStyle = skin;
     ctx.fill();
-
-    // visor
+    px(ctx, ox + 21, 6 + bob, 1, 2, skin); // nose
+    // short hair: top and back, with a small fringe
+    px(ctx, ox + 13, 1 + bob, 9, 3, hair);
+    px(ctx, ox + 12, 2 + bob, 3, 6, hair);
+    px(ctx, ox + 19, 3 + bob, 3, 1, hair);
+    px(ctx, ox + 15, 6 + bob, 2, 2, skinShade); // ear
+    // eye and brow
     if (hurt) {
-      px(ctx, ox + 12, 7 + bob, 11, 4, NEON.ink);
-      px(ctx, ox + 13, 8 + bob, 2, 2, NEON.red);
-      px(ctx, ox + 19, 8 + bob, 2, 2, NEON.red);
+      px(ctx, ox + 18, 5 + bob, 3, 1, hair);
+      px(ctx, ox + 18, 6 + bob, 1, 1, '#000000');
+      px(ctx, ox + 20, 6 + bob, 1, 1, '#000000');
     } else {
-      px(ctx, ox + 12, 6 + bob, 11, 5, NEON.ink);
-      glow(ctx, NEON.cyan, 6, () => px(ctx, ox + 13, 7 + bob, 9, 2, NEON.cyan));
-      px(ctx, ox + 19, 9 + bob, 3, 1, 'rgba(46,242,255,0.6)');
+      px(ctx, ox + 19, 4 + bob, 2, 1, hair);
+      px(ctx, ox + 19, 5 + bob, 1, 2, '#141018');
     }
+    px(ctx, ox + 19, 9 + bob, 2, 1, skinShade); // mouth line
 
-    // arm
-    if (index === 5) {
-      px(ctx, ox + 22, 6 + bob, 3, 8, coat);
+    // --- front arm --------------------------------------------------------------
+    if (air) {
+      px(ctx, ox + 19, 6 + bob, 3, 7, jacket);
+      px(ctx, ox + 19, 4 + bob, 3, 2, skin);
+    } else if (hurt) {
+      px(ctx, ox + 20, 13, 3, 6, jacket);
+      px(ctx, ox + 20, 19, 3, 2, skin);
     } else {
-      const armSwing = isRun ? ([2, 0, -2, 0][phase] ?? 0) : 0;
-      px(ctx, ox + 21 + armSwing, 15 + bob, 3, 7, coat);
-      px(ctx, ox + 21 + armSwing, 21 + bob, 3, 2, NEON.cyan);
+      px(ctx, ox + 17 + swing, 13 + bob, 3, 7, jacket);
+      px(ctx, ox + 17 + swing, 20 + bob, 3, 2, skin);
     }
   }
 }

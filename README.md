@@ -20,13 +20,13 @@ Node 22.12+ required. On Windows PowerShell use `npm.cmd` if scripts are blocked
 
 | Area | Change |
 | :--- | :--- |
-| **Identity** | Neon cyberpunk rework: story, cast (BYTE, ORACLE, PATCH, KERNEL, NULL), 3 worlds, new title, story, sector select, HUD, pause and results screens. Hero, drone and city backdrops from Ansimuz's CC0 Warped City pack, sound effects from Kenney's CC0 packs, and everything else drawn or synthesised in code. |
+| **Identity** | Neon cyberpunk rework: story, cast (BYTE, ORACLE, PATCH, KERNEL, NULL), 3 worlds, new title, story, sector select, HUD, pause and results screens. Painted nature backdrops per world (dawn, sunset, misty forest, storm, night), drone from Ansimuz's CC0 Warped City pack, sound effects from Kenney's CC0 packs, natural ambience instead of music, and everything else drawn or synthesised in code. |
 | **Levels** | 6 levels in 3 worlds (2 reworked, 4 new), plus endless AI-generated Glitch Lab levels. |
 | **Mechanics** | Glitch Dash, corrupted blocks, firewall switches (red/blue blocks), save beacons (checkpoints), drop-through platforms, key fragments, extra lives, star ratings, run timer. |
 | **Enemies** | Ceiling Bug, Packet Drone, NULL (3-phase boss). The starter Walker is now a glitch bug. |
 | **AI (bonus)** | ORACLE: reactive Gemini dialogue and adaptive hints. Glitch Lab: a Gemini level designer with validation, a retry, a cache and an offline generator. The API key stays on the server side and never reaches the browser. |
-| **Juice** | Hit-stop, screen shake, particles, landing dust, dash afterimages, pop-up score text, glitch logo, parallax city, code rain, scanlines and vignette. |
-| **Audio** | 17 Kenney sound effects plus synth fallbacks, a Warped City track for World 1, and synth chiptune music for the other worlds. `M` mutes, and volume is set in the pause menu. Optional audio files override the synth. |
+| **Juice** | Hit-stop, screen shake, particles, landing dust, dash afterimages, pop-up score text, glitch logo, painted parallax nature (clouds, mountains, forest, mist), scene fade-ins, animated rounded buttons and a sliding ORACLE panel. |
+| **Audio** | 17 Kenney sound effects plus synth fallbacks. No music: each world has recorded nature ambience (night forest, forest rain, thunderstorm), with a live-generated fallback. `M` mutes, and volume is set in the pause menu. Optional audio files override the synth. |
 | **Fixes** | See [Bugs fixed](#bugs-fixed-from-the-starter). |
 | **Tests** | New `tests/unit/levelgen.test.ts`: 300 generated levels validate, the generator is deterministic, hostile AI replies get clamped, and ORACLE output is sanitised. The existing unit and E2E tests still pass. |
 
@@ -41,7 +41,7 @@ Node 22.12+ required. On Windows PowerShell use `npm.cmd` if scripts are blocked
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
 | Mute | `M` |
-| Music / SFX volume (pause menu) | `[` `]` / `-` `=` |
+| Ambience / SFX volume (pause menu) | `[` `]` / `-` `=` |
 | Unlock all levels (Sector Select) | `U` |
 | Glitch Lab (Title or Sector Select) | `G` |
 | Story (Title) | `S` |
@@ -124,7 +124,8 @@ VITE_AI_MODEL=gemini-3.6-flash
 src/ai/oracle.ts          ORACLE: authored-first dialogue, Gemini lines, hints, sanitising
 src/ai/levelgen.ts        Glitch Lab plan -> level builder, guards, offline generator, prompt
 src/ai/client.ts          + aiAvailable(): status check with zero network when unconfigured
-src/core/audio.ts         WebAudio synth SFX + music sequencer, mute/volume, file overrides
+src/core/audio.ts         WebAudio synth SFX, mute/volume, file overrides
+src/core/ambience.ts      generated natural ambience per world (rain, wind, drips, thunder)
 src/core/assets.ts        optional asset files via import.meta.glob (missing = no 404)
 src/core/textures.ts      neon art: BYTE, tiles, ERR/firewall blocks, enemies, NULL, pickups
 src/core/background.ts    skyline parallax, stars, code rain, scanlines, vignette
@@ -137,12 +138,19 @@ vite.config.ts            server-side key injection + /__ai_status
 
 ## Asset credits
 
-- **Hero, Packet Drone and city backgrounds:** [Warped City](https://ansimuz.itch.io/warped-city) by Luis Zuno (Ansimuz), CC0. Cropped and packed into strips in `src/assets/images/`, with the parallax layers tinted per world.
+- **Hero (BYTE):** the adventurer from the "maleBase" platformer sprite pack (32×64 frames, OpenGameArt), saved as `src/assets/images/hero.png`. Check the original page for the author and license.
+- **Packet Drone:** [Warped City](https://ansimuz.itch.io/warped-city) by Luis Zuno (Ansimuz), CC0, packed into a strip in `src/assets/images/drone.png`.
 - **Sound effects:** [Digital Audio](https://kenney.nl/assets/digital-audio) and [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, CC0. Trimmed and mapped to game events in `src/assets/audio/sfx/`.
-- **World 1 music:** `sci_fi_platformer02.ogg` from the Warped City Phaser demo pack by Ansimuz (pack licensed CC0). Re-encoded smaller.
-- **Everything else:** original. Tiles, enemies, NULL, ORACLE, UI and effects are drawn in code (`src/core/textures.ts`, `src/core/background.ts`). The other music tracks and the landing sound are synthesised with the Web Audio API (`src/core/audio.ts`).
+- **Everything else:** original. The painted nature backgrounds, tiles, enemies, NULL, ORACLE, UI and effects are drawn in code (`src/core/textures.ts`, `src/core/background.ts`). The landing sound is synthesised with the Web Audio API (`src/core/audio.ts`).
+- **Ambience (no music):** recorded nature sounds from [Mixkit](https://mixkit.co/free-sound-effects/) (Mixkit Sound Effects Free License): *Forest at night* (title, World 1, Glitch Lab), *Thunderstorm and clear rain* (World 2), *Thunderstorm in the forest* (World 3 and the boss), *Storm wind* (dash) and *Storm coming whoosh* (boss entrance). Trimmed and crossfaded into seamless loops. If a file is missing, `src/core/ambience.ts` generates rain, wind and thunder live instead.
 - **Fonts:** system fonts only.
 - **Swapping assets:** files in `src/assets/audio/sfx/<key>.ogg`, `src/assets/audio/music/<key>.ogg` and `src/assets/images/<texture-key>.png` replace the built-in version with the same key. Delete a file and the code-drawn or synth version comes back.
+
+## Deploy (Vercel, with live AI)
+
+The repo is ready for Vercel: `vercel.json` builds with Vite and `api/llm.js` is a small Edge Function that adds the Gemini key on the server, the same job the Vite proxy does in dev. The key never reaches the browser.
+
+In Vercel > Project > Settings > Environment Variables, set `GEMINI_API_KEY`, `VITE_AI_ENABLED=1`, `VITE_AI_BASE_URL=/llm`, `VITE_AI_MODEL` and `AI_MODEL` (the same model name), then redeploy. Without the key the deployed game runs fully offline.
 
 ## Scripts
 
