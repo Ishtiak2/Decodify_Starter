@@ -6,7 +6,17 @@
  */
 
 /** The kinds of tile the level loader understands. */
-export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring';
+export type TileKind =
+  | 'solid'
+  | 'oneway'
+  | 'spike'
+  | 'spring'
+  /** Solid, but BYTE can Glitch Dash straight through it. */
+  | 'corrupt'
+  /** Firewall block, solid while the red phase is active. */
+  | 'red'
+  /** Firewall block, solid while the blue phase is active. */
+  | 'blue';
 
 /** A point in **tile** units (fractional values are allowed). */
 export interface TilePoint {
@@ -47,9 +57,27 @@ export interface LevelDef {
   objects?: SpawnSpec[];
   /** Short line shown when the level starts. */
   hint?: string;
+  /** Music track for this level (synth or file). Defaults by world. */
+  music?: string;
+  /** Par time in seconds for the time star. */
+  parTime?: number;
+  /** Abilities available in this level, e.g. `["dash"]`. */
+  abilities?: string[];
+  /** ORACLE lines shown at level start (authored fallback for the AI). */
+  oracle?: string[];
+  /** Short description for the level select card and the AI. */
+  blurb?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName =
+  | 'meadow'
+  | 'cave'
+  | 'dusk'
+  | 'streets'
+  | 'rooftops'
+  | 'mines'
+  | 'core'
+  | 'void';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -58,6 +86,12 @@ export interface Theme {
   hillNear: number;
   cloud: number;
   accent: number;
+  /** Bottom colour of the sky gradient (Decodify themes). */
+  skyLow?: number;
+  /** Window / sign light colours for the skyline. */
+  lights?: number[];
+  /** Density of falling code rain, 0 to 1. */
+  rain?: number;
 }
 
 /** Payloads for the global event bus. Add your own events here. */
@@ -76,6 +110,14 @@ export interface GameEvents {
   'level:complete': { levelId: string; coins: number; score: number; lives: number };
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
+  /** ORACLE speaks in the HUD panel. `source` says whether the AI wrote it. */
+  'oracle:say': { text: string; source?: 'ai' | 'authored' };
+  'dash:changed': { ready: boolean; enabled: boolean };
+  'fragment:collected': { levelId: string };
+  'boss:health': { hp: number; max: number };
+  'boss:defeated': { levelId: string };
+  'firewall:changed': { phase: 'red' | 'blue' };
+  'ai:status': { online: boolean };
   'tuning:changed': { key: string; value: number };
 }
 
@@ -86,4 +128,17 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  /** Coins collected in this level only. */
+  levelCoins?: number;
+  /** Score earned in this level only. */
+  levelScore?: number;
+  /** Seconds spent in the level. */
+  time?: number;
+  /** Stars earned: all bits, fragment, under par. */
+  stars?: number;
+  /** Deaths during the level. */
+  deaths?: number;
+  /** Total bits that were in the level. */
+  totalCoins?: number;
+  fragment?: boolean;
 }

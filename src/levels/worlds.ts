@@ -1,5 +1,9 @@
 import level11 from './world1/1-1.json';
 import level12 from './world1/1-2.json';
+import level21 from './world2/2-1.json';
+import level22 from './world2/2-2.json';
+import level31 from './world3/3-1.json';
+import level32 from './world3/3-2.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -22,12 +26,18 @@ export interface World {
 export const WORLDS: World[] = [
   {
     id: 1,
-    name: 'Meadow World',
-    levels: [
-      level11 as unknown as LevelDef,
-      level12 as unknown as LevelDef,
-      // TODO(workshop): add your level here (challenge 3).
-    ],
+    name: 'Neon Streets',
+    levels: [level11 as unknown as LevelDef, level12 as unknown as LevelDef],
+  },
+  {
+    id: 2,
+    name: 'Data Mines',
+    levels: [level21 as unknown as LevelDef, level22 as unknown as LevelDef],
+  },
+  {
+    id: 3,
+    name: 'Firewall Core',
+    levels: [level31 as unknown as LevelDef, level32 as unknown as LevelDef],
   },
 ];
 

@@ -68,7 +68,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   /** Show the next line. Ignored if the player is still reading. */
   talk(time: number): void {
     if (time < this.nextTalkAt) return;
-    this.nextTalkAt = time + 1200;
+    this.nextTalkAt = time + 2600;
 
     const line = this.lines[this.lineIndex % this.lines.length];
     this.lineIndex += 1;

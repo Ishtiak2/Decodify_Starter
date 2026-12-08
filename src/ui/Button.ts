@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME } from '@/config/game';
+import { audio } from '@/core/audio';
 
 export interface ButtonOptions {
   width?: number;
@@ -23,17 +24,18 @@ export class Button extends Phaser.GameObjects.Container {
 
     const width = options.width ?? 240;
     const height = options.height ?? 46;
-    this.normal = options.primary ? 0x2f9e6b : 0x2b3442;
-    this.hover = options.primary ? 0x37bf80 : 0x3a465a;
+    this.normal = options.primary ? 0x5a1a6e : 0x161a33;
+    this.hover = options.primary ? 0x8a2aa0 : 0x26305a;
 
-    this.bg = scene.add.rectangle(0, 0, width, height, this.normal, 1).setOrigin(0.5);
-    this.bg.setStrokeStyle(2, 0x000000, 0.18);
+    this.bg = scene.add.rectangle(0, 0, width, height, this.normal, 0.95).setOrigin(0.5);
+    this.bg.setStrokeStyle(2, options.primary ? 0xff2fd6 : 0x2ef2ff, 0.7);
 
     this.labelText = scene.add
       .text(0, 0, label, {
-        fontFamily: GAME.FONT,
-        fontSize: '18px',
-        color: '#f4f8ff',
+        fontFamily: GAME.MONO,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#f2f6ff',
       })
       .setOrigin(0.5);
 
@@ -41,10 +43,15 @@ export class Button extends Phaser.GameObjects.Container {
     this.setSize(width, height);
     this.setInteractive({ useHandCursor: true });
 
-    this.on('pointerover', () => this.bg.setFillStyle(this.hover));
+    this.on('pointerover', () => {
+      this.bg.setFillStyle(this.hover);
+      audio.play('select');
+    });
     this.on('pointerout', () => this.bg.setFillStyle(this.normal));
     this.on('pointerdown', () => {
       this.bg.setFillStyle(this.normal);
+      audio.unlock();
+      audio.play('confirm');
       options.onClick();
     });
 
@@ -53,6 +60,6 @@ export class Button extends Phaser.GameObjects.Container {
 
   setSelected(selected: boolean): void {
     this.bg.setFillStyle(selected ? this.hover : this.normal);
-    this.bg.setStrokeStyle(selected ? 3 : 2, 0xffffff, selected ? 0.55 : 0.18);
+    this.bg.setStrokeStyle(selected ? 3 : 2, selected ? 0xffe14d : 0x2ef2ff, selected ? 1 : 0.7);
   }
 }

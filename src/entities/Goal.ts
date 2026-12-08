@@ -10,8 +10,13 @@ import type { GameScene } from '@/scenes/GameScene';
 export class Goal extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.StaticBody;
 
-  constructor(scene: GameScene, x: number, y: number) {
+  /** A locked terminal (boss levels) ignores the player until unlocked. */
+  locked = false;
+
+  constructor(scene: GameScene, x: number, y: number, locked = false) {
     super(scene, x, y, TEX.goal);
+    this.locked = locked;
+    if (locked) this.setAlpha(0.25).setTint(0x666688);
     this.setOrigin(0.5, 1);
     this.y = y + GAME.TILE_SIZE / 2;
     this.setDepth(DEPTH.items);
@@ -26,5 +31,12 @@ export class Goal extends Phaser.Physics.Arcade.Image {
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
+  }
+
+  unlock(): void {
+    if (!this.locked) return;
+    this.locked = false;
+    this.clearTint();
+    this.scene.tweens.add({ targets: this, alpha: 1, duration: 600 });
   }
 }

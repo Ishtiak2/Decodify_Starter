@@ -4,6 +4,13 @@ import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
+import { CeilingBug } from '@/entities/enemies/CeilingBug';
+import { Drone } from '@/entities/enemies/Drone';
+import { NullBoss } from '@/entities/enemies/NullBoss';
+import { Checkpoint } from '@/entities/Checkpoint';
+import { FirewallSwitch } from '@/entities/Switch';
+import { Pickup } from '@/entities/Pickup';
+import { TEX } from '@/core/textures';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -25,7 +32,7 @@ registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
 
 registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
 
-registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
+registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y, spec.locked === true));
 
 registerEntity('platform.moving', (scene, spec) => {
   return new MovingPlatform(scene, spec.x, spec.y, {
@@ -43,6 +50,61 @@ registerEntity('npc.keeper', (scene, spec) => {
     // `assets/npc-smith.png`. See docs/CHARACTERS.md.
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
   });
+});
+
+/* -------------------------------------------------- DECODIFY CAST ___ */
+
+// Enemies
+registerEntity('enemy.bug', (scene, spec) => new Walker(scene, spec.x, spec.y));
+registerEntity('enemy.ceilingbug', (scene, spec) => new CeilingBug(scene, spec.x, spec.y));
+registerEntity(
+  'enemy.drone',
+  (scene, spec) => new Drone(scene, spec.x, spec.y, Number(spec.range ?? 2)),
+);
+registerEntity('boss.null', (scene, spec) => new NullBoss(scene, spec.x, spec.y));
+
+// Level furniture
+registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
+registerEntity('switch', (scene, spec) => new FirewallSwitch(scene, spec.x, spec.y));
+registerEntity('fragment', (scene, spec) => new Pickup(scene, spec.x, spec.y, 'fragment'));
+registerEntity('life', (scene, spec) => new Pickup(scene, spec.x, spec.y, 'life'));
+
+// Characters
+const lines = (spec: { lines?: unknown; [key: string]: unknown }, fallback: string[]) =>
+  Array.isArray(spec.lines) ? spec.lines.map(String) : fallback;
+
+registerEntity('npc.patch', (scene, spec) => {
+  return new Npc(scene, spec.x, spec.y, {
+    name: 'PATCH',
+    lines: lines(spec, ['Bzzt. Still works. Mostly.']),
+  });
+});
+
+registerEntity('npc.kernel', (scene, spec) => {
+  return new Npc(scene, spec.x, spec.y, {
+    name: 'KERNEL',
+    texture: TEX.npcKernel,
+    lines: lines(spec, ['Access requires authorisation.']),
+  });
+});
+
+/** ORACLE in the world: a floating eye. Its lines can be rewritten by Gemini. */
+registerEntity('npc.oracle', (scene, spec) => {
+  const npc = new Npc(scene, spec.x, spec.y, {
+    name: 'ORACLE',
+    texture: TEX.oracle,
+    lines: lines(spec, ['I see you, courier.']),
+  });
+  npc.setData('oracle', true);
+  scene.tweens.add({
+    targets: npc,
+    y: npc.y - 6,
+    duration: 1100,
+    yoyo: true,
+    repeat: -1,
+    ease: 'Sine.easeInOut',
+  });
+  return npc;
 });
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Decodify: a playable, hackable 2D platformer starter kit for the Decode December Online Preliminary Hackathon.",
+  "description": "Decodify: Restore the Source. A neon cyberpunk platformer with a Gemini-powered AI guide (ORACLE) and AI-generated levels.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

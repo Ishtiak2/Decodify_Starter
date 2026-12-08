@@ -10,13 +10,15 @@ import { HudScene } from '@/scenes/HudScene';
 import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
+import { StoryScene } from '@/scenes/StoryScene';
+import { LabScene } from '@/scenes/LabScene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
   width: GAME.WIDTH,
   height: GAME.HEIGHT,
-  backgroundColor: '#0d1117',
+  backgroundColor: '#07060f',
   pixelArt: true,
   roundPixels: true,
   scale: {
@@ -40,6 +42,8 @@ const config: Phaser.Types.Core.GameConfig = {
     HudScene,
     PauseScene,
     ResultScene,
+    StoryScene,
+    LabScene,
   ],
 };
 

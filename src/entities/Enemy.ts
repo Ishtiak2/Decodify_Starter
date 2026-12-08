@@ -32,6 +32,20 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   protected abstract tick(time: number, delta: number): void;
 
+  /** Can it be damaged right now? Bosses override this. */
+  get vulnerable(): boolean {
+    return this.alive;
+  }
+
+  /**
+   * Take a stomp or dash hit. Returns true when the enemy is defeated (score
+   * is only awarded then). Multi-hit enemies override this.
+   */
+  hit(): boolean {
+    this.kill();
+    return true;
+  }
+
   /** Stomped: flatten, fade, then remove. */
   kill(): void {
     if (!this.alive) return;

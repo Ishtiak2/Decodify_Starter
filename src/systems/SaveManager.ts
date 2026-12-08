@@ -12,12 +12,25 @@ export interface BestEntry {
   score: number;
 }
 
+export interface LevelStats {
+  /** Best star count, 0 to 3. */
+  stars: number;
+  /** Fastest clear in ms. */
+  timeMs: number;
+  /** Key fragment found at least once. */
+  fragment: boolean;
+}
+
 export interface SaveData {
   version: 1;
   /** Level ids the player may enter. */
   unlocked: string[];
   /** Personal bests per level id. */
   best: Record<string, BestEntry>;
+  /** Stars, best times and fragments per level id (optional, added later). */
+  stats?: Record<string, LevelStats>;
+  /** True once the story intro has been seen. */
+  seenIntro?: boolean;
 }
 
 const DEFAULT_UNLOCKED = ['1-1'];
@@ -69,6 +82,8 @@ export class SaveManager {
           ? [...new Set([...DEFAULT_UNLOCKED, ...raw.unlocked])]
           : [...DEFAULT_UNLOCKED],
       best: raw.best && typeof raw.best === 'object' ? raw.best : {},
+      stats: raw.stats && typeof raw.stats === 'object' ? raw.stats : {},
+      seenIntro: raw.seenIntro === true,
     };
   }
 
@@ -86,6 +101,8 @@ export class SaveManager {
       version: this.data.version,
       unlocked: [...this.data.unlocked],
       best: { ...this.data.best },
+      stats: { ...(this.data.stats ?? {}) },
+      seenIntro: this.data.seenIntro,
     };
   }
 
@@ -121,6 +138,39 @@ export class SaveManager {
       coins: Math.max(previous?.coins ?? 0, entry.coins),
       score: Math.max(previous?.score ?? 0, entry.score),
     };
+    this.persist();
+  }
+
+  statsFor(levelId: string): LevelStats | undefined {
+    return this.data.stats?.[levelId];
+  }
+
+  recordStats(levelId: string, entry: LevelStats): void {
+    const stats = (this.data.stats ??= {});
+    const previous = stats[levelId];
+    stats[levelId] = {
+      stars: Math.max(previous?.stars ?? 0, entry.stars),
+      timeMs: previous?.timeMs ? Math.min(previous.timeMs, entry.timeMs) : entry.timeMs,
+      fragment: Boolean(previous?.fragment || entry.fragment),
+    };
+    this.persist();
+  }
+
+  /** Number of key fragments found across all levels. */
+  fragmentCount(): number {
+    return Object.values(this.data.stats ?? {}).filter((s) => s.fragment).length;
+  }
+
+  totalStars(): number {
+    return Object.values(this.data.stats ?? {}).reduce((sum, s) => sum + s.stars, 0);
+  }
+
+  get seenIntro(): boolean {
+    return this.data.seenIntro === true;
+  }
+
+  markIntroSeen(): void {
+    this.data.seenIntro = true;
     this.persist();
   }
 

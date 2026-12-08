@@ -131,3 +131,59 @@ export async function askLines(prompt: string, options: AskOptions = {}): Promis
 
   return lines.length > 0 ? lines : null;
 }
+
+/* -------------------------------------------------------------- status */
+
+let statusPromise: Promise<boolean> | null = null;
+
+async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Is an AI gateway reachable? Checked once per session and cached.
+ *
+ * 1. In dev, `/__ai_status` (served by vite.config.ts) says whether a gateway
+ *    is configured at all. If not, we never touch the network again.
+ * 2. Then `GET {base}/models` must answer 2xx.
+ *
+ * A production build has no proxy, so AI stays off unless
+ * `VITE_AI_ENABLED=1` is set at build time.
+ */
+export function aiAvailable(): Promise<boolean> {
+  if (statusPromise) return statusPromise;
+  statusPromise = (async () => {
+    if (typeof window === 'undefined' || typeof fetch === 'undefined') return false;
+    const dev = Boolean(import.meta.env?.DEV);
+    if (!dev && env('VITE_AI_ENABLED') !== '1') return false;
+    if (dev) {
+      const status = await fetchWithTimeout('/__ai_status', 3000);
+      if (!status || !status.ok) return false;
+      try {
+        const body = (await status.json()) as { configured?: boolean };
+        if (!body.configured) return false;
+      } catch {
+        return false;
+      }
+    }
+    const { baseUrl, apiKey } = aiConfig();
+    const models = await fetchWithTimeout(`${baseUrl.replace(/\/+$/, '')}/models`, 8000, {
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+    });
+    return Boolean(models?.ok);
+  })();
+  return statusPromise;
+}
+
+/** For tests and the "retry AI" button. */
+export function resetAiStatus(): void {
+  statusPromise = null;
+}
